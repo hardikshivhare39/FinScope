@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinScope • Financial analysis lab</title>
+<meta name="description" content="Explore two years of financial statements, returns on equity and five-year cash flow scenarios. An offline learning tool.">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#153341;--muted:#526775;--line:#d8e3e5;--accent:#007563;--soft:#e0f5ed;--prior:#7992b5;--warn:#993d27}
+body{margin:0;background:#f4f7f8;color:var(--ink);font:15px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1100px,94%);margin:auto;padding:22px 0}
+header,.row,nav,.actions,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+header strong{font-size:25px;letter-spacing:-1px;display:flex;align-items:center;gap:9px}
+button,select,input{font:inherit;color:inherit;border:1px solid #bdcfd2;background:white;border-radius:9px;padding:9px 12px;min-height:43px}
+button,select,summary{cursor:pointer;font-weight:600;font-size:14px}
+button:hover,summary:hover{background:#eef6f6}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--ink);color:white;border-color:transparent}
+.primary:hover{background:#245263}
+:focus-visible{outline:3px solid #bc7703;outline-offset:2px}
+small,.note{font-size:13px;color:var(--muted)}
+p{margin:8px 0}
+h1,h2,h3{line-height:1.18;letter-spacing:-.035em;margin:0}
+h1{font-size:clamp(29px,4vw,43px);margin:28px 0 12px}
+h2{font-size:21px}h3{font-size:17px;margin-top:18px}
+nav{justify-content:flex-start;border-bottom:1px solid var(--line);margin:16px 0;gap:12px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:11px}
+nav [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:start}
+article,details{padding:22px;border:1px solid var(--line);background:white;border-radius:17px;min-width:0}
+details{padding:14px 18px;margin-top:15px}
+summary{color:var(--accent)}
+.hero{background:#123743;color:white;border-radius:18px;padding:22px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.hero small{color:#c6dfdf}.hero strong{display:block;font-size:clamp(25px,3.9vw,38px);letter-spacing:-.04em;line-height:1.2;margin:5px 0;color:#99f1ce;overflow-wrap:anywhere}
+.hero p{margin:0;font-size:16px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:14px;text-align:right;font-size:14px}
+th,td{padding:9px 4px;border-bottom:1px solid #e5ebed;overflow-wrap:anywhere}
+th{font-weight:550}
+th:first-child,td:first-child{text-align:left}
+thead{color:var(--muted);font-size:13px}
+#accounts th:first-child{width:43%}
+input{width:100%;text-align:right;background:#f7fafb;padding:7px 8px;min-height:38px;color:#14578d;font-size:16px;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+input:invalid{border-color:var(--warn);background:#fff2ef}
+.metric{margin-top:18px;border-top:1px solid var(--line);padding-top:13px}
+.metric b{font-size:16px;overflow-wrap:anywhere}
+.metric small{display:block;margin-top:6px}
+.track{height:10px;background:#f0f4f6;position:relative;overflow:hidden;border-radius:4px;margin-top:6px}
+.track i{height:100%;position:absolute;display:block;border-radius:3px}
+.track span{position:absolute;width:1px;height:100%;background:#304c57}
+.tag{color:#146251;background:var(--soft);border-radius:6px;font-size:12px;font-weight:650;padding:5px 8px}
+.dot{height:10px;width:10px;display:inline-block;border-radius:3px;background:var(--prior);margin-right:5px}
+.dot+ .dot{margin-left:12px;background:var(--accent)}
+#status,.error{color:var(--warn);font-weight:550}
+#status:empty{display:none}
+#status.ok{color:var(--accent)}
+a{color:var(--accent);text-underline-offset:3px}
+#dcfInputs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+label{font-size:14px;font-weight:550}
+label input{margin-top:5px}
+.callout{background:#ecf6f3;border-radius:11px;padding:12px 15px;margin-top:16px;font-size:14px}
+.money{font-weight:650;color:var(--accent)}
+td button{font-size:13px;min-height:36px;width:100%;padding:4px;background:var(--soft);border:none;overflow-wrap:anywhere}
+td button.current{color:white;background:var(--accent)}
+footer{margin:23px 0;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:800px){.grid{grid-template-columns:1fr}.hero{grid-template-columns:1fr;gap:10px}.hero p{font-size:14px}article,.hero{padding:16px}main{padding:14px 0}.actions{gap:6px}button{padding:8px 10px}nav{gap:4px;justify-content:space-between}nav button{padding:9px 6px}th,td{padding:7px 2px;font-size:13px}h1{margin-top:22px}input{padding:6px 4px}#accounts th:first-child{width:39%}#dcfInputs{gap:10px}td button{font-size:12px}}
+@media print{body{background:white;font-size:12px}main{width:100%;padding:0}header .actions,nav,details,footer,#status,.hidePrint,select{display:none}h1{font-size:24px;margin:10px 0}.grid{grid-template-columns:1fr 1fr;gap:8px}.hero,article{padding:10px}.hero{grid-template-columns:1fr 1fr}.hero,.hero strong,.hero small{color:#152a30;background:#eef6f4}input,td,th,td button,.metric b{font-size:11px;min-height:24px;padding:3px}body *{print-color-adjust:exact}.metric{padding-top:6px;margin-top:8px}article{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<header><strong><svg width="33" height="33" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#133b48"/><path d="M9 28V12H30M9 20H21" stroke="#9df3ce" stroke-width="4" fill="none"/><circle cx="29" cy="27" r="4" fill="#f3c46d"/></svg>FinScope</strong>
+<div class="actions"><button id="reset">Reset sample</button><button id="csv">Save CSV</button><button id="print" class="primary">Print / PDF</button></div></header>
+<h1 id="title">Compare two years</h1>
+<div class="row"><small id="context">Fictional example · Amounts in ₹ lakh</small><span class="tag" id="mode">Sample data</span></div>
+<nav aria-label="Analysis"><button data-tab="0" aria-pressed="true">Overview</button><button data-tab="1" aria-pressed="false">DuPont ROE</button><button data-tab="2" aria-pressed="false">DCF valuation</button></nav>
+<div class="hero" role="status" id="summary"></div>
+<div class="grid" id="compare">
+<div><article>
+<div class="row"><h2>Financial statements</h2><button id="import" class="hidePrint">Import Excel / CSV</button></div>
+<input id="file" type="file" hidden accept=".csv,.xlsx">
+<p id="status" role="status"></p>
+<table id="accounts"><thead><tr><th>₹ lakh</th><th>Prior year</th><th>Latest year</th></tr></thead><tbody id="values"></tbody></table>
+<p class="note">Enter losses as negative profit. For each average, add the opening and closing balances and divide by two.</p>
+</article>
+<details id="how"><summary>Get the import template</summary>
+<p>Open the template in Excel. Keep the headings and row names, replace the numbers in columns B and C, then save as CSV or a single-sheet .xlsx file. Use plain numbers without commas, ₹ signs or formulas.</p>
+<button id="template">Download CSV template</button>
+<p class="note">The first sheet must follow this layout. Import replaces the two years of accounts only. It leaves the separate DCF assumptions unchanged. Maximum file size 1 MB.</p></details></div>
+<article><div class="row"><h2 id="panel">Key measures</h2><small><i class="dot"></i>Prior <i class="dot"></i>Latest</small></div>
+<div id="metrics"></div><p class="note">Each pair has its own scale. Negative bars extend left of zero. A dash means a required denominator is zero or negative.</p>
+<div id="lesson" class="callout"></div></article>
+</div>
+<div class="grid" id="valuation" hidden>
+<article><h2>Cash flow assumptions</h2>
+<p class="note">This is a separate scenario. Edit these figures for your business. Use year-end cash flows and nominal rates in the same currency.</p>
+<div id="dcfInputs"></div>
+<p class="note">FCFF is free cash flow available to both lenders and shareholders. WACC is the weighted average cost of capital. Use market values for debt and non-operating cash where available.</p>
+<button id="resetDcf" class="hidePrint">Reset assumptions</button>
+<details><summary>How the model works</summary>
+<p>Grow base FCFF for five years. Discount each year’s cash flow at WACC. For the value after year five, divide year six FCFF by WACC minus perpetual growth and discount it back five years.</p>
+<p>Add the discounted cash flows and discounted terminal value to get enterprise value. Add excess cash and subtract debt to estimate common equity. Divide by shares outstanding. This simple model assumes no other claims or assets.</p>
+<a href="https://www.cfainstitute.org/insights/professional-learning/refresher-readings/2026/free-cash-flow-valuation">CFA Institute · Free cash flow valuation</a></details>
+</article><article id="projection"></article>
+</div>
+<footer><span>FinScope 0.2 · Educational estimates only</span><span>Edits stay in this tab until reload. Save a CSV to keep them.</span><a href="https://github.com/hardikshivhare39/FinScope/issues">Report an issue</a></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sample=[
+ ['Revenue',1000,1250],['Net profit',100,150],['Current assets',350,420],
+ ['Current liabilities',200,240],['Total debt',240,210],['Closing equity',400,500],
+ ['Average assets',800,1000],['Average equity',360,450]
+];
+const assumptions=[
+ ['Base FCFF (₹ lakh)',80,0,1e12],['Annual growth (%)',8,-90,100],
+ ['WACC (%)',12,0.1,100],['Perpetual growth (%)',4,-50,99],
+ ['Excess cash (₹ lakh)',45,0,1e12],['Debt (₹ lakh)',210,0,1e12],
+ ['Shares (lakh)',10,0.000001,1e12]
+];
+const headings=['Measure','Prior year','Latest year'];
+const fmt=(x,unit='')=>x==null?'—':x.toLocaleString('en-IN',{maximumFractionDigits:2})+unit;
+const delta=(a,b)=>a==null||b==null?null:+(b-a).toFixed(2);
+function ratios([sales,profit,ca,cl,debt,equity,assets,avgEquity]){
+ return [sales>0?profit/sales*100:null,cl>0?ca/cl:null,equity>0?debt/equity:null,ca-cl,
+ sales>0&&assets>0?sales/assets:null,assets>0&&avgEquity>0?assets/avgEquity:null,avgEquity>0?profit/avgEquity*100:null];
+}
+const labels=[
+ ['Net margin','Net profit ÷ revenue × 100','%'],
+ ['Current ratio','Current assets ÷ current liabilities','×'],
+ ['Debt to equity','Total debt ÷ closing equity','×'],
+ ['Working capital','Current assets − current liabilities',''],
+ ['Asset turnover','Revenue ÷ average assets','×'],
+ ['Equity multiplier','Average assets ÷ average equity','×'],
+ ['Return on equity','Net profit ÷ average equity × 100','%']
+];
+function discounted([base,g,w,t,cash,debt,shares]){
+ if(w<=t||w<=0||shares<=0||base<0)return null;
+ const flows=Array.from({length:5},(_,i)=>{
+  const year=i+1,fcff=base*(1+g/100)**year;
+  return [year,fcff,fcff/(1+w/100)**year];
+ });
+ const pv=flows.reduce((s,r)=>s+r[2],0);
+ const terminal=flows[4][2]*(1+t/100)/((w-t)/100);
+ const enterprise=pv+terminal,equity=enterprise+cash-debt;
+ return {flows,pv,terminal,enterprise,equity,price:equity/shares};
+}
+function field(id,name,n,min=0,max=1e12){
+ return '<input type="number" required step="any" id="'+id+'" aria-label="'+name+'" min="'+min+'" max="'+max+'" value="'+n+'">';
+}
+$('values').innerHTML=sample.map(([name,p,l],i)=>{
+ const min=[1,5,7].includes(i)?-1e12:0;
+ return '<tr><th scope="row">'+name+'</th><td>'+field('a'+i,name+' prior',p,min)+'</td><td>'+field('b'+i,name+' latest',l,min)+'</td></tr>';
+}).join('');
+$('dcfInputs').innerHTML=assumptions.map(([name,n,min,max],i)=>'<label>'+name+field('d'+i,name,n,min,max)+'</label>').join('');
+let tab=0,accountState='Sample data',dcfState='Sample scenario',exportRows=[];
+function summary(label,value,detail){
+ $('summary').innerHTML='<div><small>'+label+'</small><strong>'+value+'</strong></div><p>'+detail+'</p>';
+}
+function metric(i,a,b){
+ const [name,formula,unit]=labels[i],lo=Math.min(0,a,b),hi=Math.max(0,a,b),range=hi-lo||1;
+ const bars=[a,b].map((x,j)=>'<div class="track" aria-hidden="true">'+(x==null?'':'<i style="background:var('+(j?'--accent':'--prior')+');left:'+100*(Math.min(0,x)-lo)/range+'%;width:'+100*Math.abs(x)/range+'%"></i>')+'<span style="left:'+(-lo*100/range)+'%"></span></div>').join('');
+ return '<div class="metric"><div class="row"><b>'+name+'</b><b>'+fmt(a,unit)+' → '+fmt(b,unit)+'</b></div>'+bars+'<small>'+formula+(i===3?' (₹ lakh)':'')+'</small></div>';
+}
+function invalid(reason){
+ $('csv').disabled=$('print').disabled=true;
+ exportRows=[];
+ summary('Check inputs','Calculation paused',reason);
+ $('metrics').innerHTML=$('projection').innerHTML='';
+ $('lesson').hidden=true;
+}
+function update(){
+ const dcf=tab===2;
+ $('mode').textContent=dcf?dcfState:accountState;
+ $('csv').disabled=$('print').disabled=false;
+ if(dcf)return renderDCF();
+ if($('values').querySelector('input:invalid'))return invalid('Use numbers up to 1 trillion. Only profit and equity can be negative. Fill every highlighted field.');
+ const [prior,latest]=['a','b'].map(k=>sample.map((_,i)=>$(k+i).valueAsNumber));
+ const a=ratios(prior),b=ratios(latest),i=tab?6:0,d=delta(a[i],b[i]);
+ const detail=d===null?'Use a positive denominator for both years to compare.':d===0?'Both years match to two decimal places.':(d>0?'Up ':'Down ')+fmt(Math.abs(d))+' percentage point'+(Math.abs(d)===1?'':'s')+' from '+fmt(a[i],'%')+' in the prior year.';
+ summary('Latest '+labels[i][0].toLowerCase(),fmt(b[i],'%'),detail);
+ $('panel').textContent=tab?'Drivers of return':'Key measures';
+ $('metrics').innerHTML=(tab?[0,4,5,6]:[0,1,2,3]).map(j=>metric(j,a[j],b[j])).join('');
+ $('lesson').hidden=false;
+ $('lesson').textContent=tab?([0,4,5].every(j=>b[j]!=null)?
+ 'Latest ROE = margin × turnover × equity multiplier. Using unrounded figures, the product is '+fmt(b[6],'%')+'.':
+ 'Positive sales, average assets and average equity are needed for the three-part breakdown. Direct ROE only needs positive average equity.'):
+ (b[0]==null?'Enter positive revenue to calculate a margin.':'For every ₹100 of sales, the business '+(b[0]<0?'lost':'earned')+' ₹'+fmt(Math.abs(b[0]))+' in the latest year. Open DuPont ROE to see how assets and equity affect returns.');
+ exportRows=[headings,...sample.map(([key],j)=>[key,prior[j],latest[j]]),...labels.map(([name,,unit],j)=>[name+(unit?' ('+unit+')':''),a[j],b[j]])];
+}
+function renderDCF(){
+ if($('dcfInputs').querySelector('input:invalid'))return invalid('Use non-negative cash flows, cash and debt. Shares must be positive. Growth must be −90% to 100%, WACC 0.1% to 100% and perpetual growth −50% to 99%.');
+ const v=assumptions.map((_,i)=>$('d'+i).valueAsNumber),r=discounted(v);
+ if(!r)return invalid('WACC must exceed perpetual growth. Try 12% WACC and 4% perpetual growth.');
+ const {flows,enterprise,equity,price,terminal,pv}=r;
+ summary('Model value per share','₹'+fmt(price),equity<0?'Debt exceeds the modelled assets. The negative result is a funding gap, not a tradable price.':
+ enterprise>0?fmt(terminal/enterprise*100,'%')+' of enterprise value comes from cash flows after year five. Try a different rate below.':'Base cash flow is zero. Only cash and debt affect this result.');
+ const totals=[['PV of years 1–5',pv],['PV of terminal value',terminal],['Enterprise value',enterprise],['Equity value',equity]];
+ const ws=[-1,0,1].map(x=>+(v[2]+x).toFixed(8)),gs=[-1,0,1].map(x=>+(v[3]+x).toFixed(8));
+ const matrix=ws.map(w=>gs.map(t=>w<0.1||w>100||t< -50||t>99||w<=t?null:discounted([v[0],v[1],w,t,...v.slice(4)]).price));
+ $('projection').innerHTML='<h2>Five-year forecast</h2><table><thead><tr><th>Year</th><th>FCFF</th><th>Present value</th></tr></thead><tbody>'+
+ flows.map(([y,f,p])=>'<tr><th>'+y+'</th><td>'+fmt(f)+'</td><td>'+fmt(p)+'</td></tr>').join('')+
+ totals.map(([n,x])=>'<tr><th colspan="2">'+n+'</th><td class="money">'+fmt(x)+'</td></tr>').join('')+
+ '</tbody></table><small>Amounts in ₹ lakh · PV means present value.</small><h3>Value per share (₹)</h3><p class="note">Rows show WACC. Columns show perpetual growth. Tap a value to apply those rates. A dash marks an invalid pair.</p><table><thead><tr><th>WACC</th>'+
+ gs.map(g=>'<th>'+fmt(g,'%')+'</th>').join('')+'</tr></thead><tbody>'+matrix.map((row,i)=>'<tr><th>'+fmt(ws[i],'%')+'</th>'+row.map((n,j)=>'<td>'+(n==null?'—':'<button data-w="'+ws[i]+'" data-g="'+gs[j]+'" class="'+(i===1&&j===1?'current':'')+'">'+fmt(n)+'</button>')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ exportRows=[['Assumption','Input'],...assumptions.map(([name],i)=>[name,v[i]]),['Year','FCFF (lakh)','PV (lakh)'],...flows,...totals,['Value per share (INR)',price],['WACC vs growth (%)',...gs],...matrix.map((row,i)=>[ws[i],...row])];
+}
+function show(n){
+ tab=n;
+ for(const el of document.querySelectorAll('[data-tab]'))el.setAttribute('aria-pressed',String(+el.dataset.tab===tab));
+ $('title').textContent=['Compare two years','What drives return on equity?','Value future cash flows'][tab];
+ $('context').textContent=tab===2?'Five-year DCF · Separate assumptions in ₹ lakh':'Two-year comparison · Amounts in ₹ lakh';
+ $('compare').hidden=tab===2;$('valuation').hidden=tab!==2;
+ update();
+}
+document.querySelectorAll('[data-tab]').forEach(el=>el.onclick=()=>show(+el.dataset.tab));
+$('projection').onclick=e=>{
+ const b=e.target.closest('button[data-w]');if(!b)return;
+ $('d2').value=b.dataset.w;$('d3').value=b.dataset.g;dcfState='Edited scenario';update();
+};
+function status(text,ok=false){$('status').textContent=text;$('status').className=ok?'ok':''}
+$('values').oninput=()=>{status('');accountState='Edited data';update()};
+$('dcfInputs').oninput=()=>{dcfState='Edited scenario';update()};
+function resetDCF(){assumptions.forEach(([,n],i)=>$('d'+i).value=n);dcfState='Sample scenario';update()}
+$('resetDcf').onclick=resetDCF;
+function setAmounts(rows){rows.forEach(([p,l],i)=>{$('a'+i).value=p;$('b'+i).value=l})}
+$('reset').onclick=()=>{
+ if((accountState!=='Sample data'||dcfState!=='Sample scenario')&&!confirm('Replace both the accounts and the valuation with sample data?'))return;
+ setAmounts(sample.map(r=>r.slice(1)));accountState='Sample data';status('');resetDCF();
+};
+function download(rows,name){
+ const text=rows.map(row=>row.join(',')).join('\r\n');
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));
+ link.download=name+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+}
+$('template').onclick=()=>download([headings,...sample],'FinScope-template');
+$('csv').onclick=()=>download(exportRows,tab===2?'FinScope-DCF':'FinScope-accounts');
+$('print').onclick=()=>window.print();
+// Read only the template range. No workbook formulas or macros are executed.
+function check(ok,msg='Cannot read this workbook. Save a new copy of the template as CSV.'){
+ if(!ok)throw Error(msg);
+}
+function validate(rows){
+ const expected=[headings,...sample],fail='Use the template headings and all eight rows in order.';
+ check(rows.length>=9,fail);
+ const clean=x=>String(x??'').trim().toLowerCase();
+ check(headings.every((h,i)=>clean(rows[0][i])===clean(h)),fail);
+ return expected.slice(1).map(([name],i)=>{
+  const row=rows[i+1];
+  check(clean(row[0])===clean(name)&&row.length===3,fail);
+  return row.slice(1).map((v,j)=>{
+   const s=String(v??'').trim(),n=Number(s);
+   check(/^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s)&&Math.abs(n)<=1e12&&
+     (n>=0||[1,5,7].includes(i)),'Check '+name+' in the '+(j?'latest':'prior')+' year. Use a plain number within the allowed range.');
+   return n;
+  });
+ });
+}
+function parseCSV(s){
+ const lines=s.replace(/^\uFEFF/,'').trim().split(/\r\n?|\n/,9);
+ const sep=lines[0].includes(';')?';':',';
+ return lines.map(l=>l.split(sep).map(v=>v.trim().replace(/^"(.*)"$/,'$1')));
+}
+async function worksheetParts(buffer){
+ const view=new DataView(buffer),bytes=new Uint8Array(buffer),len=bytes.length;
+ const word=i=>view.getUint16(i,true),dword=i=>view.getUint32(i,true);
+ let end=len-22;
+ while(end>=0&&end>=len-65557&&dword(end)!==0x06054b50)end--;
+ check(end>=0&&end>=len-65557&&word(end+10)<=200);
+ const decoder=new TextDecoder(),parts=new Map();
+ let ptr=dword(end+16);
+ for(let k=0;k<word(end+10);k++){
+  check(ptr+46<=end&&dword(ptr)===0x02014b50);
+  const size=word(ptr+28),name=decoder.decode(bytes.subarray(ptr+46,ptr+46+size));
+  if(name==='xl/worksheets/sheet1.xml'||name==='xl/sharedStrings.xml'){
+   const at=dword(ptr+42),method=word(ptr+10),packed=dword(ptr+20),plain=dword(ptr+24);
+   check(!parts.has(name)&&dword(at)===0x04034b50&&plain<=2000000&&[0,8].includes(method));
+   const start=at+30+word(at+26)+word(at+28);
+   check(start+packed<=len);
+   let raw=bytes.subarray(start,start+packed);
+   if(method===8){
+    check(typeof DecompressionStream==='function','For this browser, save the Excel file as CSV and import that copy.');
+    const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const reader=stream.getReader(),out=new Uint8Array(plain);
+    let pos=0;
+    try{
+     while(true){
+      const {done,value}=await reader.read();if(done)break;
+      check(pos+value.length<=plain);out.set(value,pos);pos+=value.length;
+     }
+     check(pos===plain);raw=out;
+    }finally{await reader.cancel()}
+   }
+   check(raw.length===plain);
+   const xml=decoder.decode(raw);
+   check(!/<!DOCTYPE|<!ENTITY/i.test(xml));
+   parts.set(name,xml);
+  }
+  ptr+=46+size+word(ptr+30)+word(ptr+32);
+ }
+ check(parts.has('xl/worksheets/sheet1.xml'));
+ return parts;
+}
+async function parseExcel(buffer){
+ const parts=await worksheetParts(buffer);
+ const elements=(el,name)=>Array.from(el.getElementsByTagNameNS('*',name));
+ const xml=name=>{
+  const doc=new DOMParser().parseFromString(parts.get(name),'application/xml');
+  check(!elements(doc,'parsererror').length);return doc;
+ };
+ const text=el=>elements(el,'t').map(t=>t.textContent).join('');
+ const shared='xl/sharedStrings.xml',strings=parts.has(shared)?elements(xml(shared),'si').map(text):[];
+ const range=Array.from({length:9},()=>['','','']);
+ for(const cell of elements(xml('xl/worksheets/sheet1.xml'),'c')){
+  const ref=cell.getAttribute('r')||'';
+  if(!/^[ABC][1-9]$/.test(ref))continue;
+  check(!elements(cell,'f').length,'Replace formulas with their values in the template before importing.');
+  const type=cell.getAttribute('t'),v=elements(cell,'v')[0]?.textContent??'';
+  check(!type||['s','inlineStr','n','str'].includes(type),'Use simple text labels and numbers.');
+  range[+ref[1]-1][ref.charCodeAt(0)-65]=type==='s'?strings[Number(v)]:type==='inlineStr'?text(cell):v;
+ }
+ return range;
+}
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ e.target.value='';$('import').disabled=true;
+ try{
+  check(file.size<=1000000,'Choose a file up to 1 MB.');
+  check(/\.(csv|xlsx)$/i.test(file.name),'Choose a CSV or XLSX template.');
+  const rows=validate(/\.csv$/i.test(file.name)?parseCSV(await file.text()):await parseExcel(await file.arrayBuffer()));
+  if(!confirm('Replace the accounts with these figures? Latest revenue is ₹'+fmt(rows[0][1])+' lakh. DCF assumptions stay separate.'))return;
+  setAmounts(rows);accountState='Imported data';status('Imported eight rows. Check the amounts and units.',true);update();
+ }catch(err){
+  status((err.constructor===Error?err.message:'Could not open this workbook. Try the CSV template.')+' Accounts unchanged.');
+  $('how').open=true;
+ }finally{$('import').disabled=false}
+};
+show(0);
+</script></body></html>
